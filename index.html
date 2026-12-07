@@ -29,8 +29,80 @@ body {
   font-size: 15px;
   line-height: 1.7;
 }
+button, input { font: inherit; }
 ::selection { background: #e8c8c6; color: var(--ink); }
 
+/* パスコード画面 */
+body.locked { overflow: hidden; }
+body.locked .page { display: none; }
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--paper);
+}
+.gate.hidden { display: none; }
+.gate-card {
+  width: min(100%, 380px);
+  background: var(--paper2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 32px 26px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  animation: rise .35s ease;
+}
+.gate-eyebrow {
+  font-size: 10px;
+  letter-spacing: .26em;
+  color: var(--rose-dark);
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+.gate-card h1 {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 26px;
+}
+.gate-card p {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.gate-card input {
+  width: 100%;
+  border: 1px solid #ddd2c7;
+  background: #fffdfa;
+  padding: 12px 14px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.gate-btn {
+  width: 100%;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.gate-btn:hover { background: #47413c; }
+.gate-error {
+  min-height: 20px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #9c4e50;
+}
+
+/* アルバム本体 */
 .page {
   width: min(100% - 32px, 720px);
   margin: 0 auto;
@@ -44,6 +116,7 @@ body {
   font-size: 11px;
   letter-spacing: .18em;
   text-transform: uppercase;
+  gap: 10px;
 }
 .brand {
   font-family: var(--serif);
@@ -52,6 +125,18 @@ body {
   letter-spacing: .03em;
   color: var(--ink);
 }
+.lock-btn {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .65);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 10px;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+.lock-btn:hover { color: var(--ink); border-color: #c99a98; background: #fff; }
+
 .hero {
   position: relative;
   padding: 54px 12px 46px;
@@ -330,12 +415,23 @@ body {
 }
 </style>
 </head>
-<body>
+<body class="locked">
+
+<div class="gate" id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <form class="gate-card" id="gate-form">
+    <p class="gate-eyebrow">private access</p>
+    <h1 id="gate-title">パスコードを入力</h1>
+    <p>このアルバムを見るにはパスコードが必要です。</p>
+    <input id="gate-password" type="password" autocomplete="current-password" placeholder="パスコード" required>
+    <button class="gate-btn" type="submit">入る</button>
+    <div class="gate-error" id="gate-error" role="alert"></div>
+  </form>
+</div>
 
 <div class="page">
   <div class="topline">
     <span class="brand">little moments</span>
-    <span>an archive of 2026</span>
+    <span><button class="lock-btn" id="lock-btn" type="button">ロック</button></span>
   </div>
 
   <header class="hero">
@@ -368,6 +464,9 @@ body {
 // 【編集エリア】GitHubからここを書き換えて更新します
 // =========================================================
 
+// パスコード（お好みの文字列に変更してください）
+const PASSCODE = '2026';
+
 // 1. アルバムの投稿リスト（新しい日付順に自動で並び替わります）
 const POSTS = [
   /* 投稿の例（コメントアウトを外すか、コピーして増やしてください）
@@ -379,12 +478,6 @@ const POSTS = [
       "images/20260405-1.jpg",
       "images/20260405-2.jpg"
     ]
-  },
-  {
-    date: "2026-01-01",
-    title: "新しい年の始まり",
-    body: "今年も穏やかで、小さな幸せに気づける一年になりますように。",
-    images: [] // 写真がない場合は空の配列 [] にします
   }
   */
 ];
@@ -398,6 +491,38 @@ const CLOSING_MESSAGE = `この一年にあったことを、全部は覚えて�
 // =========================================================
 // 以下は表示用のプログラム（編集不要）
 // =========================================================
+
+const STORAGE_KEY = 'lm2026_unlocked';
+
+function unlock() {
+  sessionStorage.setItem(STORAGE_KEY, '1');
+  document.getElementById('auth-gate').classList.add('hidden');
+  document.body.classList.remove('locked');
+  document.getElementById('gate-error').textContent = '';
+}
+
+function lock() {
+  sessionStorage.removeItem(STORAGE_KEY);
+  document.body.classList.add('locked');
+  const gate = document.getElementById('auth-gate');
+  gate.classList.remove('hidden');
+  const input = document.getElementById('gate-password');
+  input.value = '';
+  input.focus();
+}
+
+document.getElementById('gate-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('gate-password');
+  if (input.value === PASSCODE) {
+    unlock();
+    input.value = '';
+  } else {
+    document.getElementById('gate-error').textContent = 'パスコードが正しくありません。';
+  }
+});
+
+document.getElementById('lock-btn').addEventListener('click', lock);
 
 function dateLabel(value) {
   const d = new Date(value + 'T00:00:00');
@@ -506,6 +631,10 @@ function createPostCard(post) {
 }
 
 function init() {
+  if (sessionStorage.getItem(STORAGE_KEY) === '1') {
+    unlock();
+  }
+
   const feed = document.getElementById('feed');
   const sorted = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
   document.getElementById('post-count').textContent = String(sorted.length).padStart(2, '0');
