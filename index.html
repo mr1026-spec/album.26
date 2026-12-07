@@ -103,10 +103,9 @@ body:not(.editor) .editor-only{display:none!important}
 // 公開用HTMLを書き出すと、ここに投稿データが埋め込まれます。
 const PUBLISHED_DATA = null;
 
-// 閲覧用パスワード（初期値: "2026"）と編集者用パスワード（初期値: "edit2026"）のSHA-256ハッシュ
-// 変更したい場合は下の値を新しいSHA-256ハッシュ（小文字16進数）に書き換えてください。
-const VIEW_PASSWORD_HASH = 'f456224e5d21226681e84e57c0594d97c4654e92964f729f2fa5c458c3c83539';
-const EDITOR_PASSWORD_HASH = 'c3c8d8e1a6a91b86ea64d8401e1c4a82a31e9a40933b9b1172a82e8e3d65cf48';
+// 閲覧用パスワードと編集者用パスワード（お好みの文字列に変更できます）
+const VIEW_PASSWORD = '2026';
+const EDITOR_PASSWORD = 'edit2026';
 
 const DB_NAME = 'little-moments-2026';
 const DB_VERSION = 1;
@@ -122,12 +121,6 @@ let isEditor = false;
 
 const $ = (selector) => document.querySelector(selector);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'p-' + Date.now() + '-' + Math.random().toString(16).slice(2));
-
-async function sha256Hex(text) {
-  const buf = new TextEncoder().encode(text);
-  const digest = await crypto.subtle.digest('SHA-256', buf);
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
 function setEditorMode(enabled) {
   isEditor = Boolean(enabled);
@@ -158,13 +151,12 @@ function lockPage() {
   $('#gate-password').focus();
 }
 
-$('#gate-form').addEventListener('submit', async (event) => {
+$('#gate-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const input = $('#gate-password').value;
-  const hash = await sha256Hex(input);
-  if (hash === VIEW_PASSWORD_HASH || hash === EDITOR_PASSWORD_HASH) {
+  if (input === VIEW_PASSWORD || input === EDITOR_PASSWORD) {
     unlockPage();
-    if (hash === EDITOR_PASSWORD_HASH) {
+    if (input === EDITOR_PASSWORD) {
       sessionStorage.setItem('lm2026_editor', '1');
       setEditorMode(true);
       showToast('編集者モードで入室しました');
@@ -178,7 +170,7 @@ $('#gate-form').addEventListener('submit', async (event) => {
   }
 });
 
-$('#editor-toggle-btn').addEventListener('click', async () => {
+$('#editor-toggle-btn').addEventListener('click', () => {
   if (isEditor) {
     sessionStorage.removeItem('lm2026_editor');
     setEditorMode(false);
@@ -187,7 +179,7 @@ $('#editor-toggle-btn').addEventListener('click', async () => {
   }
   const pass = prompt('編集者パスワードを入力してください：');
   if (pass === null) return;
-  if (await sha256Hex(pass) === EDITOR_PASSWORD_HASH) {
+  if (pass === EDITOR_PASSWORD) {
     sessionStorage.setItem('lm2026_editor', '1');
     setEditorMode(true);
     showToast('編集者モードを有効にしました');
