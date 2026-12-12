@@ -1,641 +1,604 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f0ea">
-<meta name="description" content="2026年に残したい日々を、写真と言葉で綴る小さなアルバム。">
-<title>album</title>
-<style>
-:root {
-  --paper: #f5f0ea;
-  --paper2: #fbf8f4;
-  --ink: #292724;
-  --muted: #817a72;
-  --line: #e8dfd5;
-  --rose: #b86e72;
-  --rose-dark: #8f5156;
-  --shadow: 0 18px 50px rgba(69, 52, 42, .08);
-  --serif: "Iowan Old Style", "Baskerville", "Yu Mincho", "Hiragino Mincho ProN", serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.7;
-}
-button, input { font: inherit; }
-::selection { background: #e8c8c6; color: var(--ink); }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 検索エンジンにインデックスさせないための指定 -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>2026 Memories</title>
 
-/* パスコード画面 */
-body.locked { overflow: hidden; }
-body.locked .page { display: none; }
-.gate {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: var(--paper);
-}
-.gate.hidden { display: none; }
-.gate-card {
-  width: min(100%, 380px);
-  background: var(--paper2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 32px 26px;
-  box-shadow: var(--shadow);
-  text-align: center;
-  animation: rise .35s ease;
-}
-.gate-eyebrow {
-  font-size: 10px;
-  letter-spacing: .26em;
-  color: var(--rose-dark);
-  text-transform: uppercase;
-  margin: 0 0 8px;
-}
-.gate-card h1 {
-  margin: 0 0 10px;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 26px;
-}
-.gate-card p {
-  margin: 0 0 20px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.gate-card input {
-  width: 100%;
-  border: 1px solid #ddd2c7;
-  background: #fffdfa;
-  padding: 12px 14px;
-  border-radius: 6px;
-  color: var(--ink);
-  font-size: 15px;
-  margin-bottom: 12px;
-}
-.gate-btn {
-  width: 100%;
-  border: 0;
-  background: var(--ink);
-  color: #fff;
-  border-radius: 999px;
-  min-height: 44px;
-  padding: 10px 16px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.gate-btn:hover { background: #47413c; }
-.gate-error {
-  min-height: 20px;
-  margin-top: 10px;
-  font-size: 12px;
-  color: #9c4e50;
-}
+    <!-- Google Fonts 事前接続と読み込み（必要ウェイトのみに絞り軽量化） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@400;600&family=Zen+Maru+Gothic:wght@400;500&display=swap" rel="stylesheet">
 
-/* アルバム本体 */
-.page {
-  width: min(100% - 32px, 720px);
-  margin: 0 auto;
-  padding: 34px 0 100px;
-}
-.topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  gap: 10px;
-}
-.brand {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 15px;
-  letter-spacing: .03em;
-  color: var(--ink);
-}
-.lock-btn {
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .65);
-  color: var(--muted);
-  border-radius: 999px;
-  padding: 4px 11px;
-  font-size: 10px;
-  letter-spacing: .1em;
-  cursor: pointer;
-}
-.lock-btn:hover { color: var(--ink); border-color: #c99a98; background: #fff; }
+    <style>
+        :root {
+            --bg-color: #f6f3ec;
+            --card-bg: #ffffff;
+            --text-main: #2e2a27;
+            --text-sub: #7a736b;
+            --accent: #b89f86;
+            --border-soft: #e8e1d7;
+        }
 
-.hero {
-  position: relative;
-  padding: 54px 12px 46px;
-  text-align: center;
-  overflow: hidden;
-}
-.hero:before, .hero:after {
-  content: "";
-  position: absolute;
-  border: 1px solid rgba(184, 110, 114, .22);
-  border-radius: 50%;
-  width: 260px;
-  height: 260px;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -42%);
-  pointer-events: none;
-}
-.hero:after {
-  width: 310px;
-  height: 310px;
-  border-color: rgba(120, 132, 119, .15);
-}
-.hero h1 {
-  position: relative;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(54px, 13vw, 88px);
-  font-weight: 400;
-  line-height: .98;
-  letter-spacing: -.055em;
-}
-.hero-copy {
-  position: relative;
-  max-width: 390px;
-  margin: 28px auto 0;
-  color: #716a63;
-  font-family: var(--serif);
-  font-size: 15px;
-  line-height: 2;
-}
-.hero-meta {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  gap: 22px;
-  margin-top: 24px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: .08em;
-}
-.hero-meta strong { color: var(--ink); font-weight: 600; }
+        * {
+            box-sizing: border-box;
+        }
 
-.toolbar {
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 13px 2px;
-  margin: 0 0 26px;
-}
-.section-label { font-family: var(--serif); font-size: 20px; }
+        body {
+            font-family: "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+            background: radial-gradient(circle at top, #fbf9f5 0%, var(--bg-color) 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 18px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100svh;
+            -webkit-font-smoothing: antialiased;
+        }
 
-#feed { display: grid; gap: 24px; }
-.post {
-  background: var(--paper2);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  animation: rise .45s ease both;
-}
-.post-head {
-  display: flex;
-  align-items: center;
-  padding: 17px 19px 13px;
-}
-.post-date { display: flex; align-items: baseline; gap: 9px; }
-.post-date strong {
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 400;
-  letter-spacing: .01em;
-}
-.post-date span {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
+        /* パスワード入力画面（margin: auto で画面サイズに関わらず安全に中央配置） */
+        .auth-container {
+            margin: auto;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 44px 28px;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(46, 42, 39, 0.06);
+            border: 1px solid var(--border-soft);
+            text-align: center;
+            width: 100%;
+            max-width: 340px;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
 
-.gallery { position: relative; background: #e9e1d8; }
-.track {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.track::-webkit-scrollbar { display: none; }
-.slide {
-  flex: 0 0 100%;
-  height: clamp(240px, 88vw, 460px);
-  max-height: 460px;
-  scroll-snap-align: center;
-}
-.slide img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.gallery-count {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  background: rgba(37, 34, 31, .65);
-  color: #fff;
-  border-radius: 20px;
-  padding: 4px 10px;
-  font-size: 10px;
-  letter-spacing: .08em;
-}
-.gallery-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  border: 0;
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .8);
-  color: #332f2b;
-  font-size: 20px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.gallery-arrow.prev { left: 10px; }
-.gallery-arrow.next { right: 10px; }
-.gallery-arrow:disabled { opacity: 0; pointer-events: none; }
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  padding: 10px 8px 12px;
-  background: var(--paper2);
-}
-.dots i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #d8cec3;
-}
-.dots i.active { background: var(--rose); }
+        .auth-container.is-hiding {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
 
-.post-body { padding: 17px 20px 20px; }
-.post-title {
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 400;
-  margin: 0 0 8px;
-  line-height: 1.35;
-}
-.post-text {
-  margin: 0;
-  color: #625c55;
-  white-space: pre-wrap;
-  line-height: 1.95;
-  font-size: 14px;
-}
-.post-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid var(--line);
-  margin-top: 17px;
-  padding-top: 12px;
-  color: #9a9188;
-  font-size: 10px;
-  letter-spacing: .08em;
-}
-.post-foot .mood { color: var(--rose-dark); }
+        .auth-sub {
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.78rem;
+            letter-spacing: 2.5px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
 
-.empty-feed {
-  border: 1px dashed #d7c9bd;
-  border-radius: 5px;
-  padding: 34px 22px;
-  text-align: center;
-  color: var(--muted);
-  background: rgba(255, 255, 255, .28);
-}
-.empty-feed strong {
-  display: block;
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 400;
-  color: var(--ink);
-  margin-bottom: 6px;
-}
-.empty-feed p { margin: 0; font-size: 13px; }
+        .auth-container h2 {
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+            letter-spacing: 1px;
+        }
 
-.closing {
-  position: relative;
-  margin-top: 60px;
-  padding: 38px 28px 34px;
-  background: #eee5dc;
-  border: 1px solid #e1d5ca;
-  text-align: center;
-}
-.closing:before { content: "✳"; position: absolute; top: 17px; left: 19px; color: #c8a6a0; font-size: 18px; }
-.closing:after { content: "✳"; position: absolute; right: 19px; bottom: 16px; color: #c8a6a0; font-size: 18px; }
-.closing-kicker {
-  font-size: 9px;
-  letter-spacing: .28em;
-  color: var(--rose-dark);
-  text-transform: uppercase;
-}
-.closing h2 {
-  font-family: var(--serif);
-  font-size: 27px;
-  font-weight: 400;
-  margin: 9px 0 18px;
-}
-.closing-view {
-  font-family: var(--serif);
-  font-size: 15px;
-  line-height: 2.15;
-  color: #5c554d;
-  white-space: pre-wrap;
-  max-width: 500px;
-  margin: 0 auto;
-  text-align: left;
-}
-.endnote {
-  text-align: center;
-  margin: 30px 0 0;
-  color: #9a9188;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 13px;
-}
-.endnote span {
-  display: block;
-  font-family: var(--sans);
-  font-style: normal;
-  font-size: 9px;
-  letter-spacing: .2em;
-  margin-top: 6px;
-}
+        .auth-desc {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin: 0 0 24px 0;
+        }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@media (min-width: 700px) {
-  .page { padding-top: 42px; }
-  .hero { padding-top: 72px; padding-bottom: 60px; }
-  .post-head { padding: 20px 24px 15px; }
-  .post-body { padding: 20px 25px 23px; }
-  .slide { height: 450px; }
-}
-</style>
+        input[type="password"] {
+            padding: 12px 14px;
+            width: 100%;
+            margin-bottom: 16px;
+            border: 1px solid #dcd5cb;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: center;
+            letter-spacing: 3px;
+            outline: none;
+            background: #fcfbf9;
+            transition: border-color 0.2s;
+        }
+
+        input[type="password"]:focus {
+            border-color: var(--accent);
+        }
+
+        button.enter-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--text-main);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            letter-spacing: 1.5px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button.enter-btn:active {
+            transform: scale(0.98);
+        }
+
+        .error {
+            color: #c0392b;
+            font-size: 0.82rem;
+            margin-top: 12px;
+            min-height: 1.2em;
+        }
+
+        /* アルバム全体エリア */
+        #content {
+            display: none;
+            opacity: 0;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            transition: opacity 0.8s ease;
+        }
+
+        #content.is-shown {
+            opacity: 1;
+        }
+
+        .album-header {
+            text-align: center;
+            padding: 16px 0 36px;
+        }
+
+        .album-period {
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.78rem;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .album-header h2 {
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.7rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin: 0 0 12px 0;
+        }
+
+        .album-header p {
+            font-family: "Klee One", serif;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.9;
+            margin: 0;
+        }
+
+        /* スクロール出現アニメーション */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+
+        /* 思い出カード */
+        .memory-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(46, 42, 39, 0.05);
+            margin-bottom: 40px;
+            border: 1px solid var(--border-soft);
+            padding: 12px 12px 0 12px;
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f0ece4;
+        }
+
+        .photo-slider {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .photo-slider::-webkit-scrollbar {
+            display: none;
+        }
+
+        .photo-slider img {
+            width: 100%;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            object-fit: cover;
+            aspect-ratio: 3 / 4;
+            display: block;
+        }
+
+        /* 右上の枚数バッジ */
+        .photo-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(30, 27, 24, 0.62);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+
+        /* ページネーションドット */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 0 2px;
+        }
+
+        .carousel-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #d8d0c5;
+            transition: background 0.25s, transform 0.25s;
+        }
+
+        .carousel-dot.active {
+            background: var(--accent);
+            transform: scale(1.25);
+        }
+
+        .memory-info {
+            padding: 18px 14px 24px;
+        }
+
+        .memory-date {
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.8rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .memory-title {
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 10px 0;
+        }
+
+        .memory-text {
+            font-family: "Klee One", serif;
+            font-size: 0.95rem;
+            color: #4f4a45;
+            line-height: 1.9;
+            margin: 0;
+        }
+
+        /* 手紙セクション：封筒（未開封状態）と便箋（開封後） */
+        .letter-section {
+            margin: 48px 0 40px;
+        }
+
+        .envelope-card {
+            background: #fcfaf5;
+            border: 1px solid #dfd6c7;
+            border-radius: 14px;
+            padding: 42px 24px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(46, 42, 39, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .envelope-card:active {
+            transform: scale(0.98);
+        }
+
+        .wax-seal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #9e4747;
+            color: #fceee9;
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(158, 71, 71, 0.3);
+        }
+
+        .envelope-title {
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.05rem;
+            margin: 0 0 6px 0;
+            color: var(--text-main);
+        }
+
+        .envelope-hint {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            margin: 0;
+        }
+
+        .letter-card {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+            background: #fffdf8;
+            border-radius: 12px;
+            padding: 36px 26px;
+            box-shadow: 0 8px 28px rgba(46, 42, 39, 0.06);
+            border: 1px solid #e4dbce;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .letter-card.is-open {
+            opacity: 1;
+            transform: none;
+        }
+
+        .letter-header {
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 22px;
+            letter-spacing: 1px;
+        }
+
+        .letter-body {
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.96rem;
+            color: #3d3834;
+            line-height: 2.15;
+            white-space: pre-wrap;
+        }
+
+        .letter-footer {
+            font-family: "Shippori Mincho", serif;
+            text-align: right;
+            margin-top: 32px;
+            font-size: 0.92rem;
+            color: #554f49;
+            line-height: 1.8;
+        }
+
+        .closing-note {
+            text-align: center;
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.78rem;
+            color: #a39b90;
+            margin-top: 32px;
+            letter-spacing: 2px;
+        }
+    </style>
 </head>
-<body class="locked">
+<body>
 
-<div class="gate" id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-  <form class="gate-card" id="gate-form">
-    <p class="gate-eyebrow">private access</p>
-    <h1 id="gate-title">パスコードを入力</h1>
-    <p>このアルバムを見るにはパスコードが必要です。</p>
-    <input id="gate-password" type="password" autocomplete="current-password" placeholder="パスコード" required>
-    <button class="gate-btn" type="submit">入る</button>
-    <div class="gate-error" id="gate-error" role="alert"></div>
-  </form>
-</div>
-
-<div class="page">
-  <div class="topline">
-    <span class="brand">Album</span>
-    <span><button class="lock-btn" id="lock-btn" type="button">ロック</button></span>
-  </div>
-
-  <header class="hero">
-    <h1>2026</h1>
-    <p class="hero-copy">何気ない一日も、忘れたくない景色も。<br>ここに残した言葉が、いつかの自分への手紙になりますように。</p>
-    <div class="hero-meta">
-      <span><strong id="post-count">00</strong> POSTS</span>
-      <span><strong>2026.7.11-</strong></span>
+    <!-- パスワード入力画面 -->
+    <div class="auth-container" id="auth-box">
+        <div class="auth-sub">2026 MEMORIES</div>
+        <h2>2026年ありがとう</h2>
+        <p class="auth-desc">二人の大切な思い出を開くパスワード</p>
+        <input type="password" id="password-input" inputmode="numeric" placeholder="Password" autocomplete="off">
+        <button type="button" class="enter-btn" onclick="checkPassword()">ひらく</button>
+        <div class="error" id="error-message"></div>
     </div>
-  </header>
 
-  <div class="toolbar">
-    <div class="section-label">日々の記録 <span style="font:10px var(--sans);color:var(--muted);letter-spacing:.12em">/ THE FEED</span></div>
-  </div>
+    <!-- アルバム本体 -->
+    <div id="content">
+        <div class="album-header reveal">
+            <div class="album-period">2026.07 — 2026.12</div>
+            <h2>Our Album 2026</h2>
+            <p>いつもありがとう！<br>一緒に過ごした時間を振り返れるようにまとめました。<br>来年もよろしくね。</p>
+        </div>
 
-  <main id="feed"></main>
+        <!-- 思い出1：あべのハルカス（ファーストビューの1枚目は遅延読み込みなし） -->
+        <div class="memory-card reveal">
+            <div class="carousel-wrapper">
+                <div class="photo-slider">
+                    <img src="IMG_2133 (1).jpg" alt="あべのハルカスの写真1">
+                    <img src="IMG_2122 (1).jpg" alt="あべのハルカスの写真2" loading="lazy">
+                    <img src="IMG_2125 (1).jpg" alt="あべのハルカスの写真3" loading="lazy">
+                </div>
+            </div>
+            <div class="memory-info">
+                <span class="memory-date">2026.07.23</span>
+                <h3 class="memory-title">あべのハルカス</h3>
+                <p class="memory-text">夜景すごく綺麗やったね。<br>かき氷も美味しかったし、実はけっこう緊張してたのもいい思い出。</p>
+            </div>
+        </div>
 
-  <section class="closing">
-    <div class="closing-kicker">a note to remember</div>
-    <h2>最後に、残しておきたいこと。</h2>
-    <p class="closing-view" id="closing-view"></p>
-  </section>
+        <!-- 思い出2：トイ・ストーリー5 -->
+        <div class="memory-card reveal">
+            <div class="carousel-wrapper">
+                <div class="photo-slider">
+                    <img src="IMG_2247 (1).jpg" alt="トイ・ストーリー5の写真1" loading="lazy">
+                    <img src="IMG_2245 (1).jpg" alt="トイ・ストーリー5の写真2" loading="lazy">
+                    <img src="IMG_2244 (1).jpg" alt="トイ・ストーリー5の写真3" loading="lazy">
+                </div>
+            </div>
+            <div class="memory-info">
+                <span class="memory-date">2026.07.30</span>
+                <h3 class="memory-title">トイ・ストーリー5</h3>
+                <p class="memory-text">トイ・ストーリー面白かった！<br>（ちいかわは記憶にないです。）</p>
+            </div>
+        </div>
 
-  <p class="endnote">Some days stay with us.<span>— END OF 2026 —</span></p>
-</div>
+        <!-- 思い出3：海遊館 -->
+        <div class="memory-card reveal">
+            <div class="carousel-wrapper">
+                <div class="photo-slider">
+                    <img src="IMG_2294 (1).jpg" alt="海遊館の写真1" loading="lazy">
+                    <img src="IMG_2290 (1).jpg" alt="海遊館の写真2" loading="lazy">
+                    <img src="IMG_2334 (1).jpg" alt="海遊館の写真3" loading="lazy">
+                </div>
+            </div>
+            <div class="memory-info">
+                <span class="memory-date">2026.08.05</span>
+                <h3 class="memory-title">海遊館</h3>
+                <p class="memory-text">一緒に食べたたこ焼き赤かったね。<br>暑い日やったけど一緒に行けて楽しかったです。ありがとうございました。</p>
+            </div>
+        </div>
 
-<script>
-// =========================================================
-// 【編集エリア】GitHubからここを書き換えて更新します
-// =========================================================
+        <!-- 思い出4：淡路島 -->
+        <div class="memory-card reveal">
+            <div class="carousel-wrapper">
+                <div class="photo-slider">
+                    <img src="IMG_3402 (1).jpg" alt="淡路島の写真1" loading="lazy">
+                    <img src="IMG_3403 (1).jpg" alt="淡路島の写真2" loading="lazy">
+                    <img src="IMG_3404 (1).jpg" alt="淡路島の写真3" loading="lazy">
+                    <img src="IMG_3405 (1).jpg" alt="淡路島の写真4" loading="lazy">
+                    <img src="IMG_3406 (1).jpg" alt="淡路島の写真5" loading="lazy">
+                </div>
+            </div>
+            <div class="memory-info">
+                <span class="memory-date">2026.08.25</span>
+                <h3 class="memory-title">淡路島</h3>
+                <p class="memory-text">初めてのドライブ！<br>駐車慣れるまで怖かったけど、隣にいてくれたおかげで楽しかった。</p>
+            </div>
+        </div>
 
-// パスコード（お好みの文字列に変更してください）
-const PASSCODE = '2026';
+        <!-- 最後の手紙セクション（タップで開封） -->
+        <div class="letter-section reveal">
+            <div class="envelope-card" id="envelope-box" onclick="openLetter()">
+                <div class="wax-seal">Open</div>
+                <p class="envelope-title">最後に、少しだけ手紙を書きました</p>
+                <p class="envelope-hint">ここをタップして開く</p>
+            </div>
 
-// 1. アルバムの投稿リスト（新しい日付順に自動で並び替わります）
-const POSTS = [
-  /* 投稿の例（コメントアウトを外すか、コピーして増やしてください）
-  {
-    date: "2026-04-05",
-    title: "川沿いの桜並木",
-    body: "少し肌寒かったけれど、満開の桜を見に散歩へ。\n来年もまた同じ場所で写真を撮りたい。",
-    images: [
-      "images/20260405-1.jpg",
-      "images/20260405-2.jpg"
-    ]
-  }
-  */
-];
+            <div class="letter-card" id="letter-box">
+                <div class="letter-header">〇〇へ</div>
+                <div class="letter-body">2026年ももうすぐ終わりだね。
+こうして写真を振り返ってみると、この一年で本当にいろんな場所に行って、たくさんの思い出を作ってきたなと改めて実感します。
 
-// 2. ページ下部の結びのメッセージ
-const CLOSING_MESSAGE = `この一年にあったことを、全部は覚えていられないかもしれない。
-でも、写真に残した日も、何気なく過ぎた日も、ここに書き留めた言葉も、きっと自分だけの大切な記録。
+緊張したハルカスも、初めてのドライブも、何気ない時間も、〇〇が隣で笑ってくれていたから全部が特別な思い出になりました。
 
-未来の自分が読み返したとき、「いい一年だったな」と思えますように。`;
+いつも本当にありがとう。
+2027年も、もっとたくさんの場所に行って、一緒に楽しい時間を重ねていこうね。</div>
+                <div class="letter-footer">2026.12<br>〇〇より</div>
+            </div>
+        </div>
 
-// =========================================================
-// 以下は表示用のプログラム（編集不要）
-// =========================================================
+        <div class="closing-note">THANK YOU FOR 2026</div>
+    </div>
 
-const STORAGE_KEY = 'lm2026_unlocked';
+    <script>
+        const correctPassword = "2026";
+        const passwordInput = document.getElementById("password-input");
 
-function unlock() {
-  sessionStorage.setItem(STORAGE_KEY, '1');
-  document.getElementById('auth-gate').classList.add('hidden');
-  document.body.classList.remove('locked');
-  document.getElementById('gate-error').textContent = '';
-}
+        // キーボードのEnterキーでも送信できるようにする
+        passwordInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                checkPassword();
+            }
+        });
 
-function lock() {
-  sessionStorage.removeItem(STORAGE_KEY);
-  document.body.classList.add('locked');
-  const gate = document.getElementById('auth-gate');
-  gate.classList.remove('hidden');
-  const input = document.getElementById('gate-password');
-  input.value = '';
-  input.focus();
-}
+        function checkPassword() {
+            const inputVal = passwordInput.value.trim();
+            if (inputVal === correctPassword) {
+                const authBox = document.getElementById("auth-box");
+                const content = document.getElementById("content");
 
-document.getElementById('gate-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const input = document.getElementById('gate-password');
-  if (input.value === PASSCODE) {
-    unlock();
-    input.value = '';
-  } else {
-    document.getElementById('gate-error').textContent = 'パスコードが正しくありません。';
-  }
-});
+                authBox.classList.add("is-hiding");
+                setTimeout(function () {
+                    authBox.style.display = "none";
+                    content.style.display = "block";
+                    requestAnimationFrame(function () {
+                        content.classList.add("is-shown");
+                        initAlbumFeatures();
+                    });
+                }, 400);
+            } else {
+                document.getElementById("error-message").innerText = "パスワードが違います";
+            }
+        }
 
-document.getElementById('lock-btn').addEventListener('click', lock);
+        function openLetter() {
+            const envelope = document.getElementById("envelope-box");
+            const letter = document.getElementById("letter-box");
+            envelope.style.display = "none";
+            letter.style.display = "block";
+            requestAnimationFrame(function () {
+                letter.classList.add("is-open");
+            });
+        }
 
-function dateLabel(value) {
-  const d = new Date(value + 'T00:00:00');
-  return {
-    day: `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`,
-    month: d.toLocaleDateString('en-US', { month: 'long' }),
-    weekday: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()]
-  };
-}
+        function initAlbumFeatures() {
+            // 1. 複数枚スライドがあるカードに自動で「1 / 3」表示とドットを付ける
+            document.querySelectorAll(".carousel-wrapper").forEach(function (wrapper) {
+                const slider = wrapper.querySelector(".photo-slider");
+                const images = slider.querySelectorAll("img");
+                if (images.length <= 1) return;
 
-function createPostCard(post) {
-  const card = document.createElement('article');
-  card.className = 'post';
+                const counter = document.createElement("span");
+                counter.className = "photo-counter";
+                counter.innerText = "1 / " + images.length;
+                wrapper.appendChild(counter);
 
-  const head = document.createElement('div');
-  head.className = 'post-head';
-  const date = document.createElement('div');
-  date.className = 'post-date';
-  const label = dateLabel(post.date);
-  date.innerHTML = `<strong>${label.day}</strong><span>${label.month} / ${label.weekday}</span>`;
-  head.append(date);
-  card.append(head);
+                const dotsContainer = document.createElement("div");
+                dotsContainer.className = "carousel-dots";
+                const dots = [];
+                for (let i = 0; i < images.length; i++) {
+                    const dot = document.createElement("span");
+                    dot.className = i === 0 ? "carousel-dot active" : "carousel-dot";
+                    dotsContainer.appendChild(dot);
+                    dots.push(dot);
+                }
+                wrapper.parentNode.insertBefore(dotsContainer, wrapper.nextSibling);
 
-  const images = Array.isArray(post.images) ? post.images : [];
-  if (images.length > 0) {
-    const gallery = document.createElement('div');
-    gallery.className = 'gallery';
-    const track = document.createElement('div');
-    track.className = 'track';
+                slider.addEventListener("scroll", function () {
+                    const width = slider.clientWidth;
+                    if (width === 0) return;
+                    const rawIndex = Math.round(slider.scrollLeft / width);
+                    const index = Math.min(Math.max(rawIndex, 0), images.length - 1);
+                    counter.innerText = (index + 1) + " / " + images.length;
+                    dots.forEach(function (d, i) {
+                        d.classList.toggle("active", i === index);
+                    });
+                }, { passive: true });
+            });
 
-    images.forEach((src, index) => {
-      const slide = document.createElement('div');
-      slide.className = 'slide';
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = `${post.title} 写真 ${index + 1}`;
-      img.loading = 'lazy';
-      slide.append(img);
-      track.append(slide);
-    });
-    gallery.append(track);
+            // 2. スクロールに合わせてカードをふわっと表示する
+            const revealEls = document.querySelectorAll(".reveal");
+            if ("IntersectionObserver" in window) {
+                const observer = new IntersectionObserver(function (entries, obs) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("is-visible");
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
 
-    if (images.length > 1) {
-      const count = document.createElement('div');
-      count.className = 'gallery-count';
-      count.textContent = `1 / ${images.length}`;
-      gallery.append(count);
-
-      const prev = document.createElement('button');
-      prev.className = 'gallery-arrow prev';
-      prev.type = 'button';
-      prev.textContent = '‹';
-      prev.disabled = true;
-
-      const next = document.createElement('button');
-      next.className = 'gallery-arrow next';
-      next.type = 'button';
-      next.textContent = '›';
-
-      prev.addEventListener('click', () => track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' }));
-      next.addEventListener('click', () => track.scrollBy({ left: track.clientWidth, behavior: 'smooth' }));
-      gallery.append(prev, next);
-
-      const dots = document.createElement('div');
-      dots.className = 'dots';
-      images.forEach((_, i) => {
-        const dot = document.createElement('i');
-        if (i === 0) dot.classList.add('active');
-        dots.append(dot);
-      });
-      gallery.append(dots);
-
-      track.addEventListener('scroll', () => {
-        const index = Math.round(track.scrollLeft / track.clientWidth);
-        count.textContent = `${index + 1} / ${images.length}`;
-        [...dots.children].forEach((dot, i) => dot.classList.toggle('active', i === index));
-        prev.disabled = index === 0;
-        next.disabled = index === images.length - 1;
-      }, { passive: true });
-    }
-    card.append(gallery);
-  }
-
-  const body = document.createElement('div');
-  body.className = 'post-body';
-
-  const title = document.createElement('h2');
-  title.className = 'post-title';
-  title.textContent = post.title;
-  body.append(title);
-
-  if (post.body) {
-    const text = document.createElement('p');
-    text.className = 'post-text';
-    text.textContent = post.body;
-    body.append(text);
-  }
-
-  const foot = document.createElement('div');
-  foot.className = 'post-foot';
-  foot.innerHTML = `<span class="mood">✳ KEPT IN 2026</span><span>${images.length} PHOTO${images.length === 1 ? '' : 'S'}</span>`;
-  body.append(foot);
-
-  card.append(body);
-  return card;
-}
-
-function init() {
-  if (sessionStorage.getItem(STORAGE_KEY) === '1') {
-    unlock();
-  }
-
-  const feed = document.getElementById('feed');
-  const sorted = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
-  document.getElementById('post-count').textContent = String(sorted.length).padStart(2, '0');
-  document.getElementById('closing-view').textContent = CLOSING_MESSAGE;
-
-  if (sorted.length === 0) {
-    feed.innerHTML = `
-      <div class="empty-feed">
-        <strong>最初の一日を、ここから。</strong>
-        <p>写真一枚でも、短いひとことでも。あなたの2026年を残していきましょう。</p>
-      </div>`;
-    return;
-  }
-
-  sorted.forEach(post => feed.append(createPostCard(post)));
-}
-
-init();
-</script>
+                revealEls.forEach(function (el) {
+                    observer.observe(el);
+                });
+            } else {
+                revealEls.forEach(function (el) {
+                    el.classList.add("is-visible");
+                });
+            }
+        }
+    </script>
 </body>
 </html>
