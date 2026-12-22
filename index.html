@@ -3,22 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- 検索エンジンにインデックスさせないための指定 -->
     <meta name="robots" content="noindex, nofollow">
-    <title>2026 Memories</title>
+    <title>Merry Christmas & Album 2026</title>
 
-    <!-- Google Fonts 事前接続と読み込み（必要ウェイトのみに絞り軽量化） -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@400;600&family=Zen+Maru+Gothic:wght@400;500&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg-color: #f6f3ec;
+            --bg-night: #04120c;
+            --bg-album: #f6f3ec;
             --card-bg: #ffffff;
             --text-main: #2e2a27;
             --text-sub: #7a736b;
             --accent: #b89f86;
+            --gold: #ffd76a;
             --border-soft: #e8e1d7;
         }
 
@@ -26,41 +27,183 @@
             box-sizing: border-box;
         }
 
-        body {
-            font-family: "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-            background: radial-gradient(circle at top, #fbf9f5 0%, var(--bg-color) 100%);
-            color: var(--text-main);
+        html, body {
             margin: 0;
-            padding: 32px 18px;
-            display: flex;
-            flex-direction: column;
+            padding: 0;
             min-height: 100vh;
             min-height: 100svh;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* パスワード入力画面（margin: auto で画面サイズに関わらず安全に中央配置） */
+        /* ツリー表示中はスクロールを固定 */
+        body.mode-tree {
+            overflow: hidden;
+            background: var(--bg-night);
+            font-family: "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+        }
+
+        /* アルバム表示中は温かみのある背景で通常スクロール */
+        body.mode-album {
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: radial-gradient(circle at top, #fbf9f5 0%, var(--bg-album) 100%);
+            color: var(--text-main);
+            font-family: "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+            padding: 28px 18px 48px;
+        }
+
+        /* =========================================================
+           1. クリスマスツリー画面
+           ========================================================= */
+        #tree-view {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            background: var(--bg-night);
+            transition: opacity 0.85s ease, visibility 0.85s ease;
+        }
+
+        #tree-view.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #scene {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            height: 100svh;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .tree-title-top {
+            position: fixed;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            pointer-events: none;
+            z-index: 12;
+            width: 90%;
+        }
+
+        .tree-title-sub {
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.72rem;
+            letter-spacing: 0.28em;
+            color: rgba(255, 240, 198, 0.78);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+            margin-bottom: 4px;
+        }
+
+        .tree-ui-bottom {
+            position: fixed;
+            left: 50%;
+            bottom: max(22px, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 90%;
+            max-width: 340px;
+            pointer-events: none;
+        }
+
+        .open-album-btn {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 232, 163, 0.55);
+            background: rgba(8, 28, 19, 0.68);
+            color: #fff6dc;
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.95rem;
+            letter-spacing: 0.12em;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 215, 106, 0.2);
+            cursor: pointer;
+            transition: background 0.25s, transform 0.15s;
+        }
+
+        .open-album-btn:hover {
+            background: rgba(255, 215, 106, 0.2);
+        }
+
+        .open-album-btn:active {
+            transform: scale(0.96);
+        }
+
+        .tree-hint {
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+            text-align: center;
+        }
+
+        /* パスワード入力モーダル */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 10, 7, 0.68);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .auth-overlay.is-open {
+            display: flex;
+        }
+
         .auth-container {
+            position: relative;
             margin: auto;
-            background: rgba(255, 255, 255, 0.96);
-            padding: 44px 28px;
-            border-radius: 16px;
-            box-shadow: 0 12px 32px rgba(46, 42, 39, 0.06);
+            background: rgba(255, 253, 248, 0.97);
+            padding: 40px 28px 34px;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
             border: 1px solid var(--border-soft);
             text-align: center;
             width: 100%;
             max-width: 340px;
-            transition: opacity 0.4s ease, transform 0.4s ease;
+            color: var(--text-main);
+            animation: modalPop 0.35s ease;
         }
 
-        .auth-container.is-hiding {
-            opacity: 0;
-            transform: translateY(-10px);
+        @keyframes modalPop {
+            from { opacity: 0; transform: translateY(12px) scale(0.97); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            border: none;
+            background: none;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: #8a8279;
+            cursor: pointer;
+            padding: 6px;
         }
 
         .auth-sub {
             font-family: "Shippori Mincho", serif;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             letter-spacing: 2.5px;
             color: var(--accent);
             margin-bottom: 8px;
@@ -68,7 +211,7 @@
 
         .auth-container h2 {
             font-family: "Shippori Mincho", serif;
-            font-size: 1.4rem;
+            font-size: 1.38rem;
             font-weight: 600;
             margin: 0 0 10px 0;
             letter-spacing: 1px;
@@ -77,20 +220,21 @@
         .auth-desc {
             font-size: 0.85rem;
             color: var(--text-sub);
-            margin: 0 0 24px 0;
+            margin: 0 0 22px 0;
         }
 
         input[type="password"] {
             padding: 12px 14px;
             width: 100%;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             border: 1px solid #dcd5cb;
             border-radius: 8px;
-            font-size: 1rem;
+            font-size: 1.05rem;
             text-align: center;
-            letter-spacing: 3px;
+            letter-spacing: 0.3em;
             outline: none;
             background: #fcfbf9;
+            color: var(--text-main);
             transition: border-color 0.2s;
         }
 
@@ -101,14 +245,19 @@
         button.enter-btn {
             width: 100%;
             padding: 12px 20px;
-            background: var(--text-main);
-            color: #fff;
+            background: #175237;
+            color: #fffdf8;
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.95rem;
-            letter-spacing: 1.5px;
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.96rem;
+            letter-spacing: 2px;
             transition: background 0.2s, transform 0.1s;
+        }
+
+        button.enter-btn:hover {
+            background: #1d6645;
         }
 
         button.enter-btn:active {
@@ -122,14 +271,16 @@
             min-height: 1.2em;
         }
 
-        /* アルバム全体エリア */
+        /* =========================================================
+           2. アルバム画面
+           ========================================================= */
         #content {
             display: none;
             opacity: 0;
             width: 100%;
             max-width: 500px;
             margin: 0 auto;
-            transition: opacity 0.8s ease;
+            transition: opacity 0.9s ease;
         }
 
         #content.is-shown {
@@ -138,7 +289,20 @@
 
         .album-header {
             text-align: center;
-            padding: 16px 0 36px;
+            padding: 20px 0 34px;
+        }
+
+        .album-christmas-tag {
+            display: inline-block;
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.72rem;
+            letter-spacing: 2.5px;
+            color: #9e4747;
+            background: rgba(158, 71, 71, 0.08);
+            border: 1px solid rgba(158, 71, 71, 0.18);
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
         }
 
         .album-period {
@@ -151,7 +315,7 @@
 
         .album-header h2 {
             font-family: "Shippori Mincho", serif;
-            font-size: 1.7rem;
+            font-size: 1.75rem;
             font-weight: 600;
             letter-spacing: 2px;
             margin: 0 0 12px 0;
@@ -160,7 +324,7 @@
         .album-header p {
             font-family: "Klee One", serif;
             color: var(--text-sub);
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             line-height: 1.9;
             margin: 0;
         }
@@ -169,7 +333,7 @@
         .reveal {
             opacity: 0;
             transform: translateY(24px);
-            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+            transition: opacity 0.75s ease-out, transform 0.75s ease-out;
         }
 
         .reveal.is-visible {
@@ -182,6 +346,10 @@
                 opacity: 1;
                 transform: none;
                 transition: none;
+            }
+            #tree-view, #content, .auth-container {
+                transition: none;
+                animation: none;
             }
         }
 
@@ -290,16 +458,16 @@
             margin: 0;
         }
 
-        /* 手紙セクション：封筒（未開封状態）と便箋（開封後） */
+        /* 手紙セクション */
         .letter-section {
-            margin: 48px 0 40px;
+            margin: 48px 0 36px;
         }
 
         .envelope-card {
             background: #fcfaf5;
             border: 1px solid #dfd6c7;
             border-radius: 14px;
-            padding: 42px 24px;
+            padding: 44px 24px;
             text-align: center;
             box-shadow: 0 8px 24px rgba(46, 42, 39, 0.05);
             cursor: pointer;
@@ -314,8 +482,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 56px;
-            height: 56px;
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
             background: #9e4747;
             color: #fceee9;
@@ -323,12 +491,12 @@
             font-size: 0.85rem;
             letter-spacing: 1px;
             margin-bottom: 16px;
-            box-shadow: 0 4px 12px rgba(158, 71, 71, 0.3);
+            box-shadow: 0 4px 14px rgba(158, 71, 71, 0.35);
         }
 
         .envelope-title {
             font-family: "Shippori Mincho", serif;
-            font-size: 1.05rem;
+            font-size: 1.08rem;
             margin: 0 0 6px 0;
             color: var(--text-main);
         }
@@ -342,13 +510,13 @@
         .letter-card {
             display: none;
             opacity: 0;
-            transform: translateY(12px);
+            transform: translateY(14px);
             background: #fffdf8;
             border-radius: 12px;
             padding: 36px 26px;
             box-shadow: 0 8px 28px rgba(46, 42, 39, 0.06);
             border: 1px solid #e4dbce;
-            transition: opacity 0.8s ease, transform 0.8s ease;
+            transition: opacity 0.85s ease, transform 0.85s ease;
         }
 
         .letter-card.is-open {
@@ -358,7 +526,7 @@
 
         .letter-header {
             font-family: "Shippori Mincho", serif;
-            font-size: 1.1rem;
+            font-size: 1.12rem;
             font-weight: 600;
             color: var(--text-main);
             margin-bottom: 22px;
@@ -377,9 +545,35 @@
             font-family: "Shippori Mincho", serif;
             text-align: right;
             margin-top: 32px;
-            font-size: 0.92rem;
+            font-size: 0.93rem;
             color: #554f49;
             line-height: 1.8;
+        }
+
+        .album-footer-actions {
+            text-align: center;
+            margin-top: 28px;
+        }
+
+        .back-tree-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid var(--border-soft);
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--text-sub);
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.84rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .back-tree-btn:hover {
+            background: #fff;
+            color: var(--text-main);
         }
 
         .closing-note {
@@ -387,32 +581,48 @@
             font-family: "Shippori Mincho", serif;
             font-size: 0.78rem;
             color: #a39b90;
-            margin-top: 32px;
+            margin-top: 26px;
             letter-spacing: 2px;
         }
     </style>
 </head>
-<body>
+<body class="mode-tree">
 
-    <!-- パスワード入力画面 -->
-    <div class="auth-container" id="auth-box">
-        <div class="auth-sub">2026 MEMORIES</div>
-        <h2>2026年ありがとう</h2>
-        <p class="auth-desc">パスワードを入力してください</p>
-        <input type="password" id="password-input" inputmode="numeric" placeholder="Password" autocomplete="off">
-        <button type="button" class="enter-btn" onclick="checkPassword()">Enter</button>
-        <div class="error" id="error-message"></div>
+    <!-- 1. クリスマスツリー画面 -->
+    <div id="tree-view">
+        <div class="tree-title-top">
+            <div class="tree-title-sub">FOR KAORUKO · 2026</div>
+        </div>
+        <canvas id="scene"></canvas>
+        <div class="tree-ui-bottom">
+            <button type="button" class="open-album-btn" id="open-album-btn">アルバムをひらく →</button>
+            <div class="tree-hint">画面タップでライトの色が変わります</div>
+        </div>
     </div>
 
-    <!-- アルバム本体 -->
+    <!-- パスワード入力モーダル -->
+    <div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true">
+        <div class="auth-container" id="auth-box">
+            <button type="button" class="modal-close" id="auth-close" aria-label="閉じる">×</button>
+            <div class="auth-sub">2026 MEMORIES</div>
+            <h2>2026年ありがとう</h2>
+            <p class="auth-desc">パスワードを入力してください</p>
+            <input type="password" id="password-input" inputmode="numeric" placeholder="Password" autocomplete="off">
+            <button type="button" class="enter-btn" id="pw-submit">ひらく</button>
+            <div class="error" id="error-message"></div>
+        </div>
+    </div>
+
+    <!-- 2. アルバム本体 -->
     <div id="content">
         <div class="album-header reveal">
+            <div class="album-christmas-tag">MERRY CHRISTMAS</div>
             <div class="album-period">2026.07.11 — 2026.12</div>
             <h2>Album 2026</h2>
             <p>いつもありがとう！<br>これからもよろしくね</p>
         </div>
 
-        <!-- 思い出1：あべのハルカス（ファーストビューの1枚目は遅延読み込みなし） -->
+        <!-- 思い出1：あべのハルカス -->
         <div class="memory-card reveal">
             <div class="carousel-wrapper">
                 <div class="photo-slider">
@@ -456,7 +666,7 @@
             <div class="memory-info">
                 <span class="memory-date">2026.08.05</span>
                 <h3 class="memory-title">海遊館</h3>
-                <p class="memory-text">一緒に赤いたこ焼き食べた<br>暑い日やったけど一緒に行けて楽しかった<br></p>
+                <p class="memory-text">一緒に赤いたこ焼き食べた<br>暑い日やったけど一緒に行けて楽しかった</p>
             </div>
         </div>
 
@@ -474,113 +684,437 @@
             <div class="memory-info">
                 <span class="memory-date">2026.08.25</span>
                 <h3 class="memory-title">淡路島</h3>
-                <p class="memory-text">初めてのドライブ！<br>駐車慣れるまで怖かったけど、隣にいてくれたおかげで楽しかった</p>
+                <p class="memory-text">初めてのドライブ！<br>駐車慣れるまで怖かったけど、薫子のおかげでなんとかなった</p>
             </div>
         </div>
-        <!-- 思い出4：東京 -->
+
+        <!-- 思い出5：東京・横浜 -->
         <div class="memory-card reveal">
             <div class="carousel-wrapper">
                 <div class="photo-slider">
-                    <img src="IMG_3402 (1).jpg" alt="淡路島の写真1" loading="lazy">
-                    <img src="IMG_3403 (1).jpg" alt="淡路島の写真2" loading="lazy">
-                    <img src="IMG_3404 (1).jpg" alt="淡路島の写真3" loading="lazy">
-                    <img src="IMG_3405 (1).jpg" alt="淡路島の写真4" loading="lazy">
-                    <img src="IMG_3406 (1).jpg" alt="淡路島の写真5" loading="lazy">
+                    <img src="IMG_2879 (1).jpg" alt="東京・横浜の写真1" loading="lazy">
+                    <img src="IMG_2874 (1).jpg" alt="東京・横浜の写真2" loading="lazy">
+                    <img src="IMG_2858 (1).jpg" alt="東京・横浜の写真3" loading="lazy">
+                    <img src="IMG_2841 (1).jpg" alt="東京・横浜の写真4" loading="lazy">
+                    <img src="IMG_2893 (1).jpg" alt="東京・横浜の写真5" loading="lazy">
                 </div>
             </div>
             <div class="memory-info">
                 <span class="memory-date">2026.09.15 - 17</span>
                 <h3 class="memory-title">東京・横浜</h3>
-                <p class="memory-text">初めての旅行！<br>薫子と旅行行けたのはまじで良かった。<br>またいろんなとこ行こー</p>
-            </div>
-        </div>
-        <!-- 思い出4：琵琶湖 -->
-        <div class="memory-card reveal">
-            <div class="carousel-wrapper">
-                <div class="photo-slider">
-                    <img src="IMG_3402 (1).jpg" alt="淡路島の写真1" loading="lazy">
-                    <img src="IMG_3403 (1).jpg" alt="淡路島の写真2" loading="lazy">
-                    <img src="IMG_3404 (1).jpg" alt="淡路島の写真3" loading="lazy">
-                    <img src="IMG_3405 (1).jpg" alt="淡路島の写真4" loading="lazy">
-                    <img src="IMG_3406 (1).jpg" alt="淡路島の写真5" loading="lazy">
-                </div>
-            </div>
-            <div class="memory-info">
-                <span class="memory-date">2026.11.9</span>
-                <h3 class="memory-title">琵琶湖</h3>
-                <p class="memory-text">初めての旅行！<br>薫子と旅行行けたのはまじで良かった。<br>またいろんなとこ行こー</p>
+                <p class="memory-text">初めての旅行！<br>旅行ほんまに楽しかった<br>またいろんなとこ行こー</p>
             </div>
         </div>
 
+        <!-- 思い出6：琵琶湖 -->
+        <div class="memory-card reveal">
+            <div class="carousel-wrapper">
+                <div class="photo-slider">
+                    <img src="IMG_3331 (1).jpg" alt="琵琶湖の写真1" loading="lazy">
+                    <img src="IMG_2222 (1).jpg" alt="琵琶湖の写真2" loading="lazy">
+                    <img src="IMG_2214 (1).jpg" alt="琵琶湖の写真3" loading="lazy">
+                    <img src="IMG_2000@.jpg" alt="琵琶湖の写真4" loading="lazy">
+                </div>
+            </div>
+            <div class="memory-info">
+                <span class="memory-date">2026.11.09</span>
+                <h3 class="memory-title">琵琶湖</h3>
+                <p class="memory-text">バームクーヘン美味しかった<br>いつか薫子の運転でどっか行きたい！</p>
+            </div>
+        </div>
 
         <!-- 最後の手紙セクション（タップで開封） -->
         <div class="letter-section reveal">
             <div class="envelope-card" id="envelope-box" onclick="openLetter()">
                 <div class="wax-seal">Open</div>
-                <p class="envelope-title">最後に、少しだけ手紙を書きました</p>
+                <p class="envelope-title">手紙</p>
                 <p class="envelope-hint">ここをタップして開く</p>
             </div>
 
             <div class="letter-card" id="letter-box">
-                <div class="letter-header">〇〇へ</div>
-                <div class="letter-body">2026年ももうすぐ終わりだね。
-こうして写真を振り返ってみると、この一年で本当にいろんな場所に行って、たくさんの思い出を作ってきたなと改めて実感します。
+                <div class="letter-header">薫子へ</div>
+                <div class="letter-body">2026年ももうすぐ終わるね。
+こうして写真を振り返ってみると、この一年でほんまにいろんな場所に行って、たくさんの思い出を作れたなって思います。
 
-緊張したハルカスも、初めてのドライブも、何気ない時間も、〇〇が隣で笑ってくれていたから全部が特別な思い出になりました。
+一緒にドライブに行ったり、東京まで行ったり、何気ない普段の時間を過ごしたり、薫子がいてくれたから全部が特別な思い出になりました。
 
-いつも本当にありがとう。
-2027年も、もっとたくさんの場所に行って、一緒に楽しい時間を重ねていこうね。</div>
-                <div class="letter-footer">2026.12<br>〇〇より</div>
+今年の誕生日に祝ってくれたことも、ほんまに嬉しかった。最高の誕生日になりました。
+薫子は「普段のお返し」って言ってくれたけど、普段くれる感謝の言葉だけでも十分嬉しいし、何より薫子と一緒にいられる時間があるだけで、もう十分すぎるくらいだと思っています。
+
+数字だけで見たら、まだそんなに長い時間じゃないかもしれないけど、この期間で薫子のいいところをめっちゃ知れたし、本当に最高の時間を過ごせたと思う。
+
+2026年、最高でした。ほんまにありがとう。
+2027年も、もっとたくさんの場所に行って、一緒に楽しい時間を重ねていこう！写真もいっぱい撮ろう！これからもよろしく！</div>
+                <div class="letter-footer">2026.12<br>遼より</div>
             </div>
         </div>
 
-        <div class="closing-note">THANK YOU FOR 2026</div>
+        <div class="album-footer-actions">
+            <button type="button" class="back-tree-btn" id="back-tree-btn">ツリーをもう一度見る</button>
+        </div>
+        <div class="closing-note">MERRY CHRISTMAS &amp; THANK YOU FOR 2026</div>
     </div>
 
     <script>
-        const correctPassword = "2026";
-        const passwordInput = document.getElementById("password-input");
+        /* =========================================================
+           1. クリスマスツリー Canvas 描画
+           ========================================================= */
+        const canvas = document.getElementById("scene");
+        const ctx = canvas.getContext("2d");
+        let W = 0, H = 0;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        // キーボードのEnterキーでも送信できるようにする
-        passwordInput.addEventListener("keydown", function (e) {
-            if (e.key === "Enter") {
-                checkPassword();
+        function resizeCanvas() {
+            W = canvas.width = window.innerWidth * dpr;
+            H = canvas.height = window.innerHeight * dpr;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const rnd = (a, b) => a + Math.random() * (b - a);
+        const snow = Array.from({ length: 200 }, () => ({
+            x: Math.random(), y: Math.random(),
+            r: rnd(0.8, 2.5), s: rnd(0.0005, 0.002), ph: rnd(0, 6.28)
+        }));
+        const stars = Array.from({ length: 140 }, () => ({
+            x: Math.random(), y: Math.random() * 0.75,
+            r: rnd(0.3, 1.4), tw: rnd(0, 6.28)
+        }));
+        const bulbs = [];
+        const ornaments = [];
+        for (let i = 0; i < 95; i++) {
+            const v = Math.pow(Math.random(), 0.8);
+            bulbs.push({ v, u: rnd(-1, 1) * (0.15 + 0.85 * v) * 0.92, ph: rnd(0, 6.28) });
+        }
+        for (let i = 0; i < 42; i++) {
+            const v = Math.pow(Math.random(), 0.85);
+            ornaments.push({
+                v, u: rnd(-1, 1) * (0.15 + 0.85 * v) * 0.9, r: rnd(3, 5.8),
+                c: ["#e5484d", "#f5c542", "#ff8fb2", "#8fd0ff"][i % 4]
+            });
+        }
+
+        let palette = 0;
+        const PALETTES = [
+            ["#ffd76a", "#fff3c4"],
+            ["#ff5d8f", "#8fd0ff", "#57d977", "#ffd76a"],
+            ["#ffffff", "#cfe8ff"]
+        ];
+
+        let giftRect = { x: 0, y: 0, w: 0, h: 0 };
+        let rafId = null;
+        let treeRunning = false;
+
+        function drawGiftBox(cx, bottomY, t) {
+            const w = Math.min(window.innerWidth * 0.14, 62) * dpr;
+            const h = w * 0.82;
+            const bob = Math.sin(t / 520) * 2 * dpr;
+            const x = cx - w / 2;
+            const y = bottomY - h * 0.5 + bob;
+            giftRect = { x: x / dpr, y: y / dpr, w: w / dpr, h: h / dpr };
+
+            ctx.save();
+            ctx.shadowColor = "rgba(255, 215, 106, 0.42)";
+            ctx.shadowBlur = 16 * dpr;
+            ctx.fillStyle = "#b8323a";
+            ctx.fillRect(x, y, w, h);
+            ctx.shadowBlur = 0;
+            // リボン
+            ctx.fillStyle = "#ffd76a";
+            ctx.fillRect(cx - w * 0.09, y, w * 0.18, h);
+            ctx.fillRect(x, y + h * 0.38, w, h * 0.16);
+            // フタ
+            ctx.fillStyle = "#cf3b44";
+            ctx.fillRect(x - w * 0.05, y - h * 0.14, w * 1.1, h * 0.2);
+            ctx.fillStyle = "#ffd76a";
+            ctx.fillRect(cx - w * 0.09, y - h * 0.14, w * 0.18, h * 0.2);
+            ctx.restore();
+        }
+
+        function drawTree(t) {
+            const cx = W / 2;
+            const top = H * 0.11;
+            const bottom = H * 0.72;
+            const maxW = Math.min(W * 0.42, H * 0.44);
+
+            // 幹
+            ctx.fillStyle = "#5b3a24";
+            ctx.fillRect(cx - maxW * 0.048, bottom, maxW * 0.096, H * 0.06);
+
+            // 枝のレイヤー
+            const layers = 9;
+            for (let i = layers - 1; i >= 0; i--) {
+                const v0 = i / layers;
+                const v1 = (i + 1.6) / layers;
+                const y0 = top + (bottom - top) * v0;
+                const y1 = top + (bottom - top) * Math.min(v1, 1);
+                const w1 = maxW * (0.16 + 0.84 * Math.min(v1, 1));
+                const g = ctx.createLinearGradient(cx - w1, 0, cx + w1, 0);
+                g.addColorStop(0, "#0c4a2c");
+                g.addColorStop(0.5, "#177a46");
+                g.addColorStop(1, "#0a3d24");
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.moveTo(cx, y0);
+                const steps = 14;
+                for (let s = 0; s <= steps; s++) {
+                    const u = s / steps;
+                    ctx.lineTo(cx + w1 * u, y1 - Math.sin(u * Math.PI) * H * 0.011 + Math.sin(u * 22 + i) * 2 * dpr);
+                }
+                for (let s = steps; s >= 0; s--) {
+                    const u = s / steps;
+                    ctx.lineTo(cx - w1 * u, y1 - Math.sin(u * Math.PI) * H * 0.011 + Math.sin(u * 22 + i + 2) * 2 * dpr);
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = "rgba(255,255,255,0.34)";
+                ctx.lineWidth = 1.5 * dpr;
+                ctx.beginPath();
+                for (let s = 0; s <= steps; s++) {
+                    const u = s / steps;
+                    const px = cx - w1 + 2 * w1 * u;
+                    const py = y1 - Math.sin(u * Math.PI) * H * 0.011 + Math.sin(u * 22 + i) * 2 * dpr;
+                    s ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+                }
+                ctx.stroke();
             }
-        });
+
+            const pos = (o) => ({
+                x: cx + o.u * maxW * (0.16 + 0.84 * o.v) * 0.98,
+                y: top + (bottom - top) * o.v
+            });
+
+            // オーナメント
+            for (const o of ornaments) {
+                const p = pos(o);
+                const g = ctx.createRadialGradient(p.x - o.r * dpr * 0.35, p.y - o.r * dpr * 0.35, 0, p.x, p.y, o.r * dpr);
+                g.addColorStop(0, "#ffffff");
+                g.addColorStop(0.35, o.c);
+                g.addColorStop(1, "rgba(0,0,0,0.45)");
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, o.r * dpr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 電飾
+            ctx.globalCompositeOperation = "lighter";
+            const cols = PALETTES[palette];
+            bulbs.forEach((b, i) => {
+                const p = pos(b);
+                const tw = 0.35 + 0.65 * Math.abs(Math.sin(t / 420 + b.ph));
+                const col = cols[i % cols.length];
+                const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11 * dpr * tw);
+                g.addColorStop(0, col);
+                g.addColorStop(1, "rgba(0,0,0,0)");
+                ctx.globalAlpha = tw;
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 11 * dpr * tw, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = "#fffbe8";
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 1.7 * dpr, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalCompositeOperation = "source-over";
+
+            // てっぺんの星
+            const sx = cx;
+            const sy = top - H * 0.015;
+            const R = H * 0.032 * (1 + 0.08 * Math.sin(t / 300));
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(Math.sin(t / 1400) * 0.08);
+            ctx.shadowColor = "#ffd76a";
+            ctx.shadowBlur = 26 * dpr;
+            ctx.fillStyle = "#ffe27a";
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const a = -Math.PI / 2 + i * Math.PI / 5;
+                const r = i % 2 ? R * 0.45 : R;
+                i ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 雪地面
+            ctx.fillStyle = "rgba(240,248,255,0.92)";
+            ctx.beginPath();
+            ctx.ellipse(cx, H * 0.87, W * 0.68, H * 0.14, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // プレゼント箱
+            drawGiftBox(cx + maxW * 0.44, H * 0.77, t);
+        }
+
+        function frame(t) {
+            if (!treeRunning) return;
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, "#03130d");
+            g.addColorStop(0.75, "#07231a");
+            g.addColorStop(1, "#0a2e20");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+
+            // 星空
+            for (const s of stars) {
+                ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t / 1000 + s.tw));
+                ctx.fillStyle = "#fff";
+                ctx.beginPath();
+                ctx.arc(s.x * W, s.y * H, s.r * dpr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // ツリー
+            drawTree(t);
+
+            // 雪
+            ctx.fillStyle = "rgba(255,255,255,0.92)";
+            for (const f of snow) {
+                f.y += f.s;
+                if (f.y > 1) { f.y = -0.02; f.x = Math.random(); }
+                const x = (f.x + Math.sin(t / 900 + f.ph) * 0.008) * W;
+                ctx.beginPath();
+                ctx.arc(x, f.y * H, f.r * dpr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // メッセージテキスト（下ボタンと重ならない位置）
+            ctx.fillStyle = "rgba(40, 56, 48, 0.92)";
+            ctx.font = "600 " + Math.round(Math.min(H * 0.032, W * 0.072)) + 'px "Shippori Mincho", Georgia, serif';
+            ctx.textAlign = "center";
+            ctx.fillText("Merry Christmas", W / 2, H * 0.825);
+
+            rafId = requestAnimationFrame(frame);
+        }
+
+        function startTree() {
+            if (treeRunning) return;
+            treeRunning = true;
+            rafId = requestAnimationFrame(frame);
+        }
+
+        function stopTree() {
+            treeRunning = false;
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        }
+
+        startTree();
+
+        /* =========================================================
+           2. 画面遷移・パスワード制御
+           ========================================================= */
+        const correctPassword = "2026";
+        let unlocked = false;
+        let albumInitialized = false;
+
+        const treeView = document.getElementById("tree-view");
+        const content = document.getElementById("content");
+        const authOverlay = document.getElementById("auth-overlay");
+        const passwordInput = document.getElementById("password-input");
+        const errorMessage = document.getElementById("error-message");
+
+        function openPasswordModal() {
+            if (unlocked) {
+                showAlbum();
+                return;
+            }
+            errorMessage.innerText = "";
+            passwordInput.value = "";
+            authOverlay.classList.add("is-open");
+            setTimeout(() => passwordInput.focus(), 80);
+        }
+
+        function showAlbum() {
+            authOverlay.classList.remove("is-open");
+            treeView.classList.add("is-hidden");
+
+            setTimeout(() => {
+                stopTree();
+                document.body.classList.remove("mode-tree");
+                document.body.classList.add("mode-album");
+                content.style.display = "block";
+                window.scrollTo(0, 0);
+
+                requestAnimationFrame(() => {
+                    content.classList.add("is-shown");
+                    if (!albumInitialized) {
+                        initAlbumFeatures();
+                        albumInitialized = true;
+                    }
+                });
+            }, 450);
+        }
+
+        function showTreeAgain() {
+            content.classList.remove("is-shown");
+            setTimeout(() => {
+                content.style.display = "none";
+                document.body.classList.remove("mode-album");
+                document.body.classList.add("mode-tree");
+                treeView.classList.remove("is-hidden");
+                startTree();
+            }, 350);
+        }
 
         function checkPassword() {
             const inputVal = passwordInput.value.trim();
             if (inputVal === correctPassword) {
-                const authBox = document.getElementById("auth-box");
-                const content = document.getElementById("content");
-
-                authBox.classList.add("is-hiding");
-                setTimeout(function () {
-                    authBox.style.display = "none";
-                    content.style.display = "block";
-                    requestAnimationFrame(function () {
-                        content.classList.add("is-shown");
-                        initAlbumFeatures();
-                    });
-                }, 400);
+                unlocked = true;
+                showAlbum();
             } else {
-                document.getElementById("error-message").innerText = "パスワードが違います";
+                errorMessage.innerText = "パスワードが違います";
             }
         }
 
+        document.getElementById("open-album-btn").addEventListener("click", openPasswordModal);
+        document.getElementById("back-tree-btn").addEventListener("click", showTreeAgain);
+        document.getElementById("auth-close").addEventListener("click", () => authOverlay.classList.remove("is-open"));
+        authOverlay.addEventListener("click", (e) => {
+            if (e.target === authOverlay) authOverlay.classList.remove("is-open");
+        });
+        document.getElementById("pw-submit").addEventListener("click", checkPassword);
+        passwordInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") checkPassword();
+        });
+
+        canvas.addEventListener("pointerdown", (e) => {
+            const px = e.clientX;
+            const py = e.clientY;
+            const hitGift =
+                px >= giftRect.x - 14 && px <= giftRect.x + giftRect.w + 14 &&
+                py >= giftRect.y - 14 && py <= giftRect.y + giftRect.h + 14;
+            if (hitGift) {
+                openPasswordModal();
+            } else {
+                palette = (palette + 1) % PALETTES.length;
+            }
+        });
+
+        /* =========================================================
+           3. アルバム内の機能（カルーセル・スクロール表示・手紙）
+           ========================================================= */
         function openLetter() {
             const envelope = document.getElementById("envelope-box");
             const letter = document.getElementById("letter-box");
             envelope.style.display = "none";
             letter.style.display = "block";
-            requestAnimationFrame(function () {
+            requestAnimationFrame(() => {
                 letter.classList.add("is-open");
             });
         }
 
         function initAlbumFeatures() {
-            // 1. 複数枚スライドがあるカードに自動で「1 / 3」表示とドットを付ける
-            document.querySelectorAll(".carousel-wrapper").forEach(function (wrapper) {
+            // カルーセルの枚数表示とドットを自動生成
+            document.querySelectorAll(".carousel-wrapper").forEach((wrapper) => {
                 const slider = wrapper.querySelector(".photo-slider");
                 const images = slider.querySelectorAll("img");
                 if (images.length <= 1) return;
@@ -601,23 +1135,21 @@
                 }
                 wrapper.parentNode.insertBefore(dotsContainer, wrapper.nextSibling);
 
-                slider.addEventListener("scroll", function () {
+                slider.addEventListener("scroll", () => {
                     const width = slider.clientWidth;
                     if (width === 0) return;
                     const rawIndex = Math.round(slider.scrollLeft / width);
                     const index = Math.min(Math.max(rawIndex, 0), images.length - 1);
                     counter.innerText = (index + 1) + " / " + images.length;
-                    dots.forEach(function (d, i) {
-                        d.classList.toggle("active", i === index);
-                    });
+                    dots.forEach((d, i) => d.classList.toggle("active", i === index));
                 }, { passive: true });
             });
 
-            // 2. スクロールに合わせてカードをふわっと表示する
+            // スクロールでカードをふわっと表示
             const revealEls = document.querySelectorAll(".reveal");
             if ("IntersectionObserver" in window) {
-                const observer = new IntersectionObserver(function (entries, obs) {
-                    entries.forEach(function (entry) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach((entry) => {
                         if (entry.isIntersecting) {
                             entry.target.classList.add("is-visible");
                             obs.unobserve(entry.target);
@@ -625,13 +1157,9 @@
                     });
                 }, { threshold: 0.12 });
 
-                revealEls.forEach(function (el) {
-                    observer.observe(el);
-                });
+                revealEls.forEach((el) => observer.observe(el));
             } else {
-                revealEls.forEach(function (el) {
-                    el.classList.add("is-visible");
-                });
+                revealEls.forEach((el) => el.classList.add("is-visible"));
             }
         }
     </script>
